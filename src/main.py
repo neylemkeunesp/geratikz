@@ -53,12 +53,12 @@ app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
-def generate_tikz(description: str, model: str = "anthropic/claude-3-haiku") -> str:
+def generate_tikz(description: str, model: str = "anthropic/claude-3.5-sonnet") -> str:
     """Generate TikZ code from text description using OpenRouter.
-    
+
     Args:
         description: The text description of the figure to generate
-        model: The model to use (default: anthropic/claude-3-haiku)
+        model: The model to use (default: anthropic/claude-3.5-sonnet)
     """
     logger.info("=== Executing generate_tikz function ===")
     headers = {
@@ -260,63 +260,7 @@ def get_fallback_models() -> list[dict]:
             "name": "Auto Router (best for prompt)",
             "pricing": {"prompt": -1, "completion": -1, "image": -1}
         },
-        # OpenAI Models
-        {
-            "id": "openai/o1",
-            "name": "OpenAI: o1",
-            "pricing": {"prompt": 0.000015, "completion": 0.00006, "image": 0.021675}
-        },
-        {
-            "id": "openai/gpt-4o",
-            "name": "OpenAI: GPT-4o",
-            "pricing": {"prompt": 0.0000025, "completion": 0.00001, "image": 0.003613}
-        },
-        {
-            "id": "openai/gpt-4o-2024-11-20",
-            "name": "OpenAI: GPT-4o (2024-11-20)",
-            "pricing": {"prompt": 0.0000025, "completion": 0.00001, "image": 0.003613}
-        },
-        {
-            "id": "openai/gpt-4-turbo",
-            "name": "OpenAI: GPT-4 Turbo",
-            "pricing": {"prompt": 0.00001, "completion": 0.00003, "image": 0.01445}
-        },
-        {
-            "id": "openai/gpt-3.5-turbo",
-            "name": "OpenAI: GPT-3.5 Turbo",
-            "pricing": {"prompt": 0.000001, "completion": 0.000002}
-        },
-        {
-            "id": "openai/chatgpt-4o-latest",
-            "name": "OpenAI: ChatGPT-4o",
-            "pricing": {"prompt": 0.000005, "completion": 0.000015, "image": 0.007225}
-        },
-        {
-            "id": "openai/o1-mini",
-            "name": "OpenAI: o1-mini",
-            "pricing": {"prompt": 0.000003, "completion": 0.000012}
-        },
-        {
-            "id": "openai/o1-preview",
-            "name": "OpenAI: o1-preview",
-            "pricing": {"prompt": 0.000015, "completion": 0.00006}
-        },
         # Anthropic Models
-        {
-            "id": "anthropic/claude-3-opus",
-            "name": "Anthropic: Claude 3 Opus",
-            "pricing": {"prompt": 0.000015, "completion": 0.000075, "image": 0.024}
-        },
-        {
-            "id": "anthropic/claude-3-sonnet",
-            "name": "Anthropic: Claude 3 Sonnet",
-            "pricing": {"prompt": 0.000003, "completion": 0.000015, "image": 0.0048}
-        },
-        {
-            "id": "anthropic/claude-3-haiku",
-            "name": "Anthropic: Claude 3 Haiku",
-            "pricing": {"prompt": 0.00000025, "completion": 0.00000125, "image": 0.0004}
-        },
         {
             "id": "anthropic/claude-3.5-sonnet",
             "name": "Anthropic: Claude 3.5 Sonnet",
@@ -328,20 +272,71 @@ def get_fallback_models() -> list[dict]:
             "pricing": {"prompt": 0.0000008, "completion": 0.000004}
         },
         {
-            "id": "anthropic/claude-2.1",
-            "name": "Anthropic: Claude 2.1",
-            "pricing": {"prompt": 0.000008, "completion": 0.000024}
+            "id": "anthropic/claude-3-opus",
+            "name": "Anthropic: Claude 3 Opus",
+            "pricing": {"prompt": 0.000015, "completion": 0.000075, "image": 0.024}
+        },
+        {
+            "id": "anthropic/claude-3-haiku",
+            "name": "Anthropic: Claude 3 Haiku",
+            "pricing": {"prompt": 0.00000025, "completion": 0.00000125, "image": 0.0004}
+        },
+        # OpenAI Models
+        {
+            "id": "openai/o3-mini",
+            "name": "OpenAI: o3-mini",
+            "pricing": {"prompt": 0.0000011, "completion": 0.0000044}
+        },
+        {
+            "id": "openai/o3-mini-high",
+            "name": "OpenAI: o3-mini (high)",
+            "pricing": {"prompt": 0.0000011, "completion": 0.0000044}
+        },
+        {
+            "id": "openai/o1",
+            "name": "OpenAI: o1",
+            "pricing": {"prompt": 0.000015, "completion": 0.00006, "image": 0.021675}
+        },
+        {
+            "id": "openai/o1-mini",
+            "name": "OpenAI: o1-mini",
+            "pricing": {"prompt": 0.000003, "completion": 0.000012}
+        },
+        {
+            "id": "openai/gpt-4o",
+            "name": "OpenAI: GPT-4o",
+            "pricing": {"prompt": 0.0000025, "completion": 0.00001, "image": 0.003613}
+        },
+        {
+            "id": "openai/gpt-4o-mini",
+            "name": "OpenAI: GPT-4o Mini",
+            "pricing": {"prompt": 0.00000015, "completion": 0.0000006, "image": 0.000217}
+        },
+        {
+            "id": "openai/chatgpt-4o-latest",
+            "name": "OpenAI: ChatGPT-4o (latest)",
+            "pricing": {"prompt": 0.000005, "completion": 0.000015, "image": 0.007225}
         },
         # Google Models
         {
+            "id": "google/gemini-2.0-flash-001",
+            "name": "Google: Gemini 2.0 Flash",
+            "pricing": {"prompt": 0.0000001, "completion": 0.0000004, "image": 0.0000258}
+        },
+        {
+            "id": "google/gemini-2.0-flash-lite-001",
+            "name": "Google: Gemini 2.0 Flash Lite",
+            "pricing": {"prompt": 0.000000075, "completion": 0.0000003, "image": 0.0000193}
+        },
+        {
             "id": "google/gemini-2.0-flash-exp:free",
-            "name": "Google: Gemini Flash 2.0 Experimental",
+            "name": "Google: Gemini 2.0 Flash Experimental (Free)",
             "pricing": {"prompt": 0, "completion": 0, "image": 0}
         },
         {
-            "id": "google/gemini-pro-1.5",
-            "name": "Google: Gemini Pro 1.5",
-            "pricing": {"prompt": 0.00000125, "completion": 0.000005, "image": 0.0006575}
+            "id": "google/gemini-2.0-pro-exp-02-05:free",
+            "name": "Google: Gemini 2.0 Pro Experimental (Free)",
+            "pricing": {"prompt": 0, "completion": 0, "image": 0}
         },
         {
             "id": "google/gemini-flash-1.5",
@@ -349,19 +344,25 @@ def get_fallback_models() -> list[dict]:
             "pricing": {"prompt": 0.000000075, "completion": 0.0000003, "image": 0.00004}
         },
         {
-            "id": "google/gemini-pro",
-            "name": "Google: Gemini Pro",
-            "pricing": {"prompt": 0.0000005, "completion": 0.0000015, "image": 0.0025}
+            "id": "google/gemini-pro-1.5",
+            "name": "Google: Gemini Pro 1.5",
+            "pricing": {"prompt": 0.00000125, "completion": 0.000005, "image": 0.0006575}
+        },
+        # DeepSeek Models
+        {
+            "id": "deepseek/deepseek-r1",
+            "name": "DeepSeek: R1",
+            "pricing": {"prompt": 0.00000055, "completion": 0.00000219}
         },
         {
-            "id": "google/gemini-pro-vision",
-            "name": "Google: Gemini Pro Vision",
-            "pricing": {"prompt": 0.0000005, "completion": 0.0000015, "image": 0.0025}
+            "id": "deepseek/deepseek-r1-distill-llama-70b",
+            "name": "DeepSeek: R1 Distill Llama 70B",
+            "pricing": {"prompt": 0.00000023, "completion": 0.00000069}
         },
         {
-            "id": "google/gemini-flash-1.5-8b",
-            "name": "Google: Gemini Flash 1.5 8B",
-            "pricing": {"prompt": 0.0000000375, "completion": 0.00000015}
+            "id": "deepseek/deepseek-chat",
+            "name": "DeepSeek: V3",
+            "pricing": {"prompt": 0.00000014, "completion": 0.00000028}
         },
         # Meta/Llama Models
         {
@@ -379,61 +380,58 @@ def get_fallback_models() -> list[dict]:
             "name": "Meta: Llama 3.1 405B Instruct",
             "pricing": {"prompt": 0.0000008, "completion": 0.0000008}
         },
-        {
-            "id": "meta-llama/llama-3.2-3b-instruct",
-            "name": "Meta: Llama 3.2 3B Instruct",
-            "pricing": {"prompt": 0.00000001, "completion": 0.00000001}
-        },
-        {
-            "id": "meta-llama/llama-3.2-1b-instruct",
-            "name": "Meta: Llama 3.2 1B Instruct",
-            "pricing": {"prompt": 0.000000015, "completion": 0.000000025}
-        },
-        {
-            "id": "meta-llama/llama-guard-2-8b",
-            "name": "Meta: LlamaGuard 2 8B",
-            "pricing": {"prompt": 0.00000018, "completion": 0.00000018}
-        },
         # Mistral Models
         {
+            "id": "mistralai/mistral-small-2501",
+            "name": "Mistral: Mistral Small 3 (2501)",
+            "pricing": {"prompt": 0.0000001, "completion": 0.0000003}
+        },
+        {
             "id": "mistralai/mistral-large-2411",
-            "name": "Mistral Large 2411",
+            "name": "Mistral: Mistral Large (2411)",
             "pricing": {"prompt": 0.000002, "completion": 0.000006}
         },
         {
-            "id": "mistralai/mixtral-8x22b-instruct",
-            "name": "Mistral: Mixtral 8x22B Instruct",
-            "pricing": {"prompt": 0.0000009, "completion": 0.0000009}
+            "id": "mistralai/codestral-2501",
+            "name": "Mistral: Codestral (2501)",
+            "pricing": {"prompt": 0.0000003, "completion": 0.0000009}
         },
         {
-            "id": "mistralai/mistral-medium",
-            "name": "Mistral Medium",
-            "pricing": {"prompt": 0.00000275, "completion": 0.0000081}
-        },
-        {
-            "id": "mistralai/mistral-small",
-            "name": "Mistral Small",
-            "pricing": {"prompt": 0.0000002, "completion": 0.0000006}
-        },
-        {
-            "id": "mistralai/mistral-tiny",
-            "name": "Mistral Tiny",
-            "pricing": {"prompt": 0.00000025, "completion": 0.00000025}
+            "id": "mistralai/pixtral-large-2411",
+            "name": "Mistral: Pixtral Large (2411)",
+            "pricing": {"prompt": 0.000002, "completion": 0.000006, "image": 0.002888}
         },
         {
             "id": "mistralai/mistral-nemo",
             "name": "Mistral: Mistral Nemo",
             "pricing": {"prompt": 0.000000035, "completion": 0.00000008}
         },
+        # xAI Models
         {
-            "id": "mistralai/codestral-mamba",
-            "name": "Mistral: Codestral Mamba",
-            "pricing": {"prompt": 0.00000025, "completion": 0.00000025}
+            "id": "x-ai/grok-2-1212",
+            "name": "xAI: Grok 2 (1212)",
+            "pricing": {"prompt": 0.000002, "completion": 0.00001}
         },
         {
-            "id": "mistralai/pixtral-large-2411",
-            "name": "Mistral: Pixtral Large 2411",
-            "pricing": {"prompt": 0.000002, "completion": 0.000006, "image": 0.002888}
+            "id": "x-ai/grok-2-vision-1212",
+            "name": "xAI: Grok 2 Vision (1212)",
+            "pricing": {"prompt": 0.000002, "completion": 0.00001, "image": 0.0036}
+        },
+        # Qwen Models
+        {
+            "id": "qwen/qwen-2.5-72b-instruct",
+            "name": "Qwen: Qwen 2.5 72B Instruct",
+            "pricing": {"prompt": 0.00000023, "completion": 0.0000004}
+        },
+        {
+            "id": "qwen/qwq-32b",
+            "name": "Qwen: QwQ 32B",
+            "pricing": {"prompt": 0.00000012, "completion": 0.00000018}
+        },
+        {
+            "id": "qwen/qwen-2.5-vl-72b-instruct",
+            "name": "Qwen: Qwen 2.5 VL 72B Instruct",
+            "pricing": {"prompt": 0.0000004, "completion": 0.0000004, "image": 0.000578}
         },
         # Amazon Models
         {
@@ -451,95 +449,18 @@ def get_fallback_models() -> list[dict]:
             "name": "Amazon: Nova Micro 1.0",
             "pricing": {"prompt": 0.000000035, "completion": 0.00000014}
         },
-        # Qwen Models
-        {
-            "id": "qwen/qwen-2.5-72b-instruct",
-            "name": "Qwen2.5 72B Instruct",
-            "pricing": {"prompt": 0.00000023, "completion": 0.0000004}
-        },
-        {
-            "id": "qwen/qwen-2-vl-72b-instruct",
-            "name": "Qwen2-VL 72B Instruct",
-            "pricing": {"prompt": 0.0000004, "completion": 0.0000004, "image": 0.000578}
-        },
-        {
-            "id": "qwen/qwen-2.5-7b-instruct",
-            "name": "Qwen2.5 7B Instruct",
-            "pricing": {"prompt": 0.00000027, "completion": 0.00000027}
-        },
-        {
-            "id": "qwen/qvq-72b-preview",
-            "name": "Qwen: QvQ 72B Preview",
-            "pricing": {"prompt": 0.00000025, "completion": 0.0000005}
-        },
-        {
-            "id": "qwen/qwq-32b-preview",
-            "name": "Qwen: QwQ 32B Preview",
-            "pricing": {"prompt": 0.00000012, "completion": 0.00000018}
-        },
-        # xAI Models
-        {
-            "id": "x-ai/grok-2-1212",
-            "name": "xAI: Grok 2 1212",
-            "pricing": {"prompt": 0.000002, "completion": 0.00001}
-        },
-        {
-            "id": "x-ai/grok-2-vision-1212",
-            "name": "xAI: Grok 2 Vision 1212",
-            "pricing": {"prompt": 0.000002, "completion": 0.00001, "image": 0.0036}
-        },
-        {
-            "id": "x-ai/grok-vision-beta",
-            "name": "xAI: Grok Vision Beta",
-            "pricing": {"prompt": 0.000005, "completion": 0.000015, "image": 0.009}
-        },
-        {
-            "id": "x-ai/grok-beta",
-            "name": "xAI: Grok Beta",
-            "pricing": {"prompt": 0.000005, "completion": 0.000015}
-        },
         # Cohere Models
-        {
-            "id": "cohere/command-r7b-12-2024",
-            "name": "Cohere: Command R7B (12-2024)",
-            "pricing": {"prompt": 0.0000000375, "completion": 0.00000015}
-        },
-        {
-            "id": "cohere/command-r",
-            "name": "Cohere: Command R",
-            "pricing": {"prompt": 0.000000475, "completion": 0.000001425}
-        },
         {
             "id": "cohere/command-r-plus",
             "name": "Cohere: Command R+",
             "pricing": {"prompt": 0.00000285, "completion": 0.00001425}
         },
-        # Other Notable Models
         {
-            "id": "deepseek/deepseek-chat",
-            "name": "DeepSeek V3",
-            "pricing": {"prompt": 0.00000014, "completion": 0.00000028}
+            "id": "cohere/command-r7b-12-2024",
+            "name": "Cohere: Command R7B (12-2024)",
+            "pricing": {"prompt": 0.0000000375, "completion": 0.00000015}
         },
-        {
-            "id": "inflection/inflection-3-pi",
-            "name": "Inflection: Inflection 3 Pi",
-            "pricing": {"prompt": 0.0000025, "completion": 0.00001}
-        },
-        {
-            "id": "inflection/inflection-3-productivity",
-            "name": "Inflection: Inflection 3 Productivity",
-            "pricing": {"prompt": 0.0000025, "completion": 0.00001}
-        },
-        {
-            "id": "01-ai/yi-large",
-            "name": "01.AI: Yi Large",
-            "pricing": {"prompt": 0.000003, "completion": 0.000003}
-        },
-        {
-            "id": "databricks/dbrx-instruct",
-            "name": "Databricks: DBRX 132B Instruct",
-            "pricing": {"prompt": 0.00000108, "completion": 0.00000108}
-        },
+        # NVIDIA Models
         {
             "id": "nvidia/llama-3.1-nemotron-70b-instruct",
             "name": "NVIDIA: Llama 3.1 Nemotron 70B Instruct",
@@ -615,13 +536,13 @@ Example format:
         logger.error(f"Error in improve_tikz: {str(e)}")
         raise
 
-def validate_figure(description: str, image_path: Path, model: str = "anthropic/claude-3-haiku") -> tuple[bool, str]:
+def validate_figure(description: str, image_path: Path, model: str = "anthropic/claude-3.5-sonnet") -> tuple[bool, str]:
     """Use OpenRouter Vision to analyze and validate the figure.
-    
+
     Args:
         description: The text description to validate against
         image_path: Path to the generated figure image
-        model: The model to use for validation (default: anthropic/claude-3-haiku)
+        model: The model to use for validation (default: anthropic/claude-3.5-sonnet)
     """
     logger.info("=== Executing validate_figure function ===")
     headers = {
@@ -716,9 +637,9 @@ async def home(request: Request):
     logger.info("=== Executing home route handler ===")
     try:
         models = get_available_models()
-        default_model = "anthropic/claude-3-haiku"
+        default_model = "anthropic/claude-3.5-sonnet"
         return templates.TemplateResponse("index.html", {
-            "request": request, 
+            "request": request,
             "error": None,
             "model": default_model,
             "available_models": models
@@ -728,7 +649,7 @@ async def home(request: Request):
         return templates.TemplateResponse("index.html", {
             "request": request,
             "error": f"Template error: {str(e)}",
-            "model": "anthropic/claude-3-haiku"  # Set default model
+            "model": "anthropic/claude-3.5-sonnet"  # Set default model
         })
 
 @app.post("/generate")
@@ -817,7 +738,7 @@ async def test():
     }
     
     payload = {
-        "model": "anthropic/claude-3-haiku",
+        "model": "anthropic/claude-3.5-haiku",
         "messages": [
             {"role": "user", "content": "Hello"}
         ]
