@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enduro - Atari 2600</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: 'Courier New', monospace;
+      overflow: hidden;
+    }
+
+    h1 {
+      color: #f0c040;
+      font-size: 2rem;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      text-shadow: 0 0 20px #f0c040aa;
+    }
+
+    #container {
+      position: relative;
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    canvas {
+      display: block;
+      border: 3px solid #f0c040;
+      box-shadow: 0 0 30px #f0c04066, 0 0 60px #f0c04033;
+      image-rendering: pixelated;
+    }
+
+    #sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 160px;
+      color: #f0c040;
+    }
+
+    .stat-box {
+      border: 2px solid #f0c04088;
+      padding: 10px 14px;
+      background: #0a0a1a;
+      border-radius: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      opacity: 0.7;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      letter-spacing: 3px;
+      color: #fff;
+      text-shadow: 0 0 10px #f0c040;
+    }
+
+    #controls {
+      margin-top: 14px;
+      font-size: 0.62rem;
+      color: #aaa;
+      line-height: 1.9;
+      letter-spacing: 1px;
+    }
+
+    #controls span {
+      color: #f0c040;
+    }
+
+    #overlay {
+      position: absolute;
+      top: 0; left: 0;
+      width: 320px; height: 560px;
+      background: rgba(0,0,0,0.82);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #f0c040;
+      z-index: 10;
+    }
+
+    #overlay h2 {
+      font-size: 2rem;
+      letter-spacing: 4px;
+      margin-bottom: 10px;
+      text-shadow: 0 0 20px #f0c040;
+    }
+
+    #overlay p {
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      margin: 6px 0;
+      color: #ccc;
+    }
+
+    #overlay .big-score {
+      font-size: 2.5rem;
+      color: #fff;
+      margin: 20px 0 10px;
+      text-shadow: 0 0 20px #f0c040;
+    }
+
+    #startBtn {
+      margin-top: 22px;
+      padding: 10px 28px;
+      background: #f0c040;
+      color: #1a1a2e;
+      border: none;
+      font-family: 'Courier New', monospace;
+      font-size: 1rem;
+      letter-spacing: 3px;
+      cursor: pointer;
+      text-transform: uppercase;
+      font-weight: bold;
+      transition: box-shadow 0.2s;
+    }
+
+    #startBtn:hover {
+      box-shadow: 0 0 20px #f0c040;
+    }
+
+    #dayLabel {
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      color: #f0c040aa;
+      text-align: center;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>ENDURO</h1>
+  <div id="container">
+    <div style="position:relative;">
+      <canvas id="gameCanvas" width="320" height="560"></canvas>
+      <div id="overlay">
+        <h2>ENDURO</h2>
+        <p>ATARI 2600</p>
+        <p style="margin-top:14px; font-size:0.7rem;">PASSE O MAXIMO DE CARROS</p>
+        <p style="font-size:0.7rem;">SOBREVIVA AO DIA E A NOITE</p>
+        <div id="finalScore" style="display:none;">
+          <p style="margin-top:10px; font-size:0.75rem; letter-spacing:2px;">CARROS PASSADOS</p>
+          <div class="big-score" id="scoreDisplay">0</div>
+          <p id="dayDisplay" style="font-size:0.75rem; letter-spacing:2px; color:#f0c040;">DIA 1</p>
+        </div>
+        <button id="startBtn">JOGAR</button>
+      </div>
+    </div>
+
+    <div id="sidebar">
+      <div class="stat-box">
+        <div class="stat-label">Score</div>
+        <div class="stat-value" id="scoreVal">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Dia</div>
+        <div class="stat-value" id="dayVal">1</div>
+        <div id="dayLabel">AMANHECER</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Meta</div>
+        <div class="stat-value" id="targetVal">200</div>
+        <div style="font-size:0.6rem; color:#aaa; letter-spacing:1px; margin-top:4px;">CARROS</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Vidas</div>
+        <div class="stat-value" id="livesVal">3</div>
+      </div>
+
+      <div id="controls">
+        <div><span>←→</span> MOVER</div>
+        <div><span>↑</span> ACELERAR</div>
+        <div><span>↓</span> FREAR</div>
+        <div style="margin-top:8px;"><span>A/D</span> MOVER</div>
+        <div><span>W/S</span> VELOC.</div>
+        <div style="margin-top:8px;"><span>P</span> PAUSAR</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+
+    // ── Game state ──────────────────────────────────────────────────────────
+    let state = 'menu'; // menu | playing | paused | gameover
+    let score = 0, lives = 3, day = 1;
+    let carsPassedToday = 0;
+    const TARGET_PER_DAY = 200;
+
+    // ── Time of day cycle ───────────────────────────────────────────────────
+    // 0=dawn 1=day 2=dusk 3=night
+    let timePhase = 0;       // 0..1 within each phase
+    let phaseIndex = 0;      // 0-3
+    const PHASE_DURATION = 30; // seconds each phase
+    let phaseTimer = 0;
+
+    const SKY_COLORS = [
+      // dawn
+      ['#1a0a2e','#e8703a','#f5c842'],
+      // day
+      ['#5ab4f0','#a0d8ef','#ffffff'],
+      // dusk
+      ['#1a0a2e','#c0392b','#e67e22'],
+      // night
+      ['#050510','#0a0a20','#0d0d30'],
+    ];
+
+    const ROAD_COLORS = [
+      '#555544', // dawn
+      '#777766', // day
+      '#554433', // dusk
+      '#222233', // night
+    ];
+
+    const LINE_COLORS = [
+      '#eeee88',
+      '#ffffff',
+      '#eeaa66',
+      '#aaaaff',
+    ];
+
+    // ── Horizon & road geometry ─────────────────────────────────────────────
+    const HORIZON_Y = 180;
+    const ROAD_TOP_W = 60;
+    const ROAD_BOT_W = 320;
+    const ROAD_CENTER_X = W / 2;
+
+    function roadEdgesAt(y) {
+      const t = (y - HORIZON_Y) / (H - HORIZON_Y);
+      const half = ROAD_TOP_W / 2 + (ROAD_BOT_W / 2 - ROAD_TOP_W / 2) * t;
+      return { left: ROAD_CENTER_X - half, right: ROAD_CENTER_X + half };
+    }
+
+    // ── Player ──────────────────────────────────────────────────────────────
+    const PLAYER_Y = H - 90;
+    let playerX = W / 2;
+    let playerSpeed = 4;   // pixels/frame lateral
+    let gameSpeed = 3;     // world scroll speed
+    const MAX_SPEED = 9;
+    const MIN_SPEED = 1;
+
+    // ── Road scroll ─────────────────────────────────────────────────────────
+    let dashOffset = 0;
+    let mountainOffset = 0;
+
+    // ── Enemies ─────────────────────────────────────────────────────────────
+    let enemies = [];
+    let spawnTimer = 0;
+    let spawnInterval = 90; // frames
+
+    const CAR_PALETTE = [
+      '#e74c3c','#3498db','#2ecc71','#f39c12',
+      '#9b59b6','#1abc9c','#e67e22','#ecf0f1',
+    ];
+
+    // ── Stars (night) ───────────────────────────────────────────────────────
+    const STARS = Array.from({length: 60}, () => ({
+      x: Math.random() * W,
+      y: Math.random() * HORIZON_Y * 0.95,
+      r: Math.random() * 1.2 + 0.3,
+    }));
+
+    // ── Input ────────────────────────────────────────────────────────────────
+    const keys = {};
+    window.addEventListener('keydown', e => {
+      keys[e.key] = true;
+      if (e.key === 'p' || e.key === 'P') {
+        if (state === 'playing') state = 'paused';
+        else if (state === 'paused') state = 'playing';
+      }
+    });
+    window.addEventListener('keyup', e => { keys[e.key] = false; });
+
+    // ── Buttons ──────────────────────────────────────────────────────────────
+    document.getElementById('startBtn').addEventListener('click', startGame);
+
+    function startGame() {
+      score = 0; lives = 3; day = 1;
+      carsPassedToday = 0;
+      phaseIndex = 0; phaseTimer = 0; timePhase = 0;
+      playerX = W / 2;
+      gameSpeed = 3;
+      enemies = [];
+      spawnTimer = 0;
+      updateHUD();
+      document.getElementById('overlay').style.display = 'none';
+      document.getElementById('finalScore').style.display = 'none';
+      state = 'playing';
+    }
+
+    // ── HUD helpers ──────────────────────────────────────────────────────────
+    function updateHUD() {
+      document.getElementById('scoreVal').textContent = score;
+      document.getElementById('dayVal').textContent = day;
+      document.getElementById('livesVal').textContent = lives;
+      document.getElementById('targetVal').textContent = TARGET_PER_DAY - carsPassedToday;
+      const names = ['AMANHECER','DIA','ENTARDECER','NOITE'];
+      document.getElementById('dayLabel').textContent = names[phaseIndex];
+    }
+
+    // ── Sky gradient ─────────────────────────────────────────────────────────
+    function drawSky() {
+      const ci = phaseIndex;
+      const cn = (phaseIndex + 1) % 4;
+      const t = timePhase;
+      function lerpColor(a, b, t) {
+        const ah = parseInt(a.slice(1),16), bh = parseInt(b.slice(1),16);
+        const ar = (ah>>16)&255, ag = (ah>>8)&255, ab = ah&255;
+        const br = (bh>>16)&255, bg = (bh>>8)&255, bb = bh&255;
+        const r = Math.round(ar+(br-ar)*t);
+        const g = Math.round(ag+(bg-ag)*t);
+        const bv= Math.round(ab+(bb-ab)*t);
+        return `rgb(${r},${g},${bv})`;
+      }
+      const grad = ctx.createLinearGradient(0,0,0,HORIZON_Y);
+      for (let i=0;i<3;i++) {
+        const c = lerpColor(SKY_COLORS[ci][i], SKY_COLORS[cn][i], t);
+        grad.addColorStop(i/2, c);
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, HORIZON_Y);
+    }
+
+    // ── Stars ────────────────────────────────────────────────────────────────
+    function drawStars() {
+      // visibility: fade in during dusk(2→3), full during night, fade out during dawn(3→0 next cycle)
+      let alpha = 0;
+      if (phaseIndex === 3) alpha = 1;
+      else if (phaseIndex === 2) alpha = timePhase;
+      else if (phaseIndex === 0 && day > 1) alpha = 1 - timePhase;
+      if (alpha <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = '#ffffff';
+      for (const s of STARS) {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // ── Sun / Moon ───────────────────────────────────────────────────────────
+    function drawCelestial() {
+      // Sun visible in day/dawn/dusk, moon in night
+      if (phaseIndex === 1) {
+        ctx.save();
+        const grad = ctx.createRadialGradient(W*0.6, 40, 2, W*0.6, 40, 24);
+        grad.addColorStop(0,'#fffaaa');
+        grad.addColorStop(1,'rgba(255,240,120,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(W*0.6, 40, 24, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+      }
+      if (phaseIndex === 3) {
+        ctx.save();
+        ctx.fillStyle = '#fffde0';
+        ctx.beginPath(); ctx.arc(W*0.3, 35, 14, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = lerpSkyColor();
+        ctx.beginPath(); ctx.arc(W*0.3+6, 31, 12, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function lerpSkyColor() {
+      return phaseIndex === 3 ? '#070714' : '#5ab4f0';
+    }
+
+    // ── Mountains ────────────────────────────────────────────────────────────
+    function drawMountains() {
+      const alpha = phaseIndex === 3 ? 0.35 : 0.6;
+      const col   = phaseIndex === 3 ? '#1a1a4a' : (phaseIndex === 1 ? '#7a9abf' : '#6b4a3a');
+      ctx.save(); ctx.globalAlpha = alpha;
+      ctx.fillStyle = col;
+      const peaks = [
+        {x:0,   h:55}, {x:55,  h:95}, {x:105, h:70}, {x:155, h:110},
+        {x:200, h:80}, {x:245, h:60}, {x:280, h:90}, {x:320, h:55},
+      ];
+      const off = mountainOffset % 320;
+      for (let rep=-1;rep<=1;rep++) {
+        ctx.beginPath();
+        ctx.moveTo(rep*320, HORIZON_Y);
+        for (const p of peaks) ctx.lineTo(p.x + off + rep*320, HORIZON_Y - p.h);
+        ctx.lineTo((rep+1)*320, HORIZON_Y);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // ── Road ─────────────────────────────────────────────────────────────────
+    function drawRoad() {
+      const rc = ROAD_COLORS[phaseIndex];
+      const topEdge = roadEdgesAt(HORIZON_Y);
+      const botEdge = roadEdgesAt(H);
+      ctx.fillStyle = rc;
+      ctx.beginPath();
+      ctx.moveTo(topEdge.left,  HORIZON_Y);
+      ctx.lineTo(topEdge.right, HORIZON_Y);
+      ctx.lineTo(botEdge.right, H);
+      ctx.lineTo(botEdge.left,  H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Dashes
+      const lc = LINE_COLORS[phaseIndex];
+      const dashLen = 20, dashGap = 18;
+      const totalLen = dashLen + dashGap;
+      for (let y = HORIZON_Y + 10; y < H; y += 4) {
+        const t  = (y - HORIZON_Y) / (H - HORIZON_Y);
+        const e  = roadEdgesAt(y);
+        const roadW = e.right - e.left;
+        const cx = e.left + roadW / 2;
+        const dashW = Math.max(2, roadW * 0.025);
+        const dashH = Math.max(1, t * 5);
+
+        // Center dash scroll
+        const scrollFrac = ((y + dashOffset * (0.2 + t * 0.8)) % totalLen) / totalLen;
+        if (scrollFrac < dashLen / totalLen) {
+          ctx.fillStyle = lc;
+          ctx.fillRect(cx - dashW/2, y, dashW, dashH);
+        }
+      }
+
+      // Road edges
+      ctx.strokeStyle = lc;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(topEdge.left, HORIZON_Y);
+      ctx.lineTo(botEdge.left, H);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(topEdge.right, HORIZON_Y);
+      ctx.lineTo(botEdge.right, H);
+      ctx.stroke();
+    }
+
+    // ── Car drawing ──────────────────────────────────────────────────────────
+    function drawCar(x, y, scale, color, isPlayer) {
+      const w = 28 * scale, h = 40 * scale;
+      const hx = x - w/2, hy = y - h/2;
+
+      // Body
+      ctx.fillStyle = color;
+      ctx.fillRect(hx + w*0.1, hy, w*0.8, h);
+
+      // Roof
+      ctx.fillStyle = isPlayer ? '#ddd' : '#ccc';
+      ctx.fillRect(hx + w*0.2, hy + h*0.15, w*0.6, h*0.35);
+
+      // Windows
+      ctx.fillStyle = isPlayer ? '#aef' : '#adf';
+      ctx.fillRect(hx + w*0.22, hy + h*0.17, w*0.56, h*0.28);
+
+      // Wheels
+      ctx.fillStyle = '#111';
+      ctx.fillRect(hx,         hy + h*0.55, w*0.18, h*0.22);
+      ctx.fillRect(hx + w*0.82,hy + h*0.55, w*0.18, h*0.22);
+      ctx.fillRect(hx,         hy + h*0.15, w*0.18, h*0.18);
+      ctx.fillRect(hx + w*0.82,hy + h*0.15, w*0.18, h*0.18);
+
+      // Headlights / tail lights
+      if (isPlayer) {
+        ctx.fillStyle = '#ffffcc';
+        ctx.fillRect(hx + w*0.1, hy, w*0.18, h*0.07);
+        ctx.fillRect(hx + w*0.72,hy, w*0.18, h*0.07);
+      } else {
+        ctx.fillStyle = '#ff4444';
+        ctx.fillRect(hx + w*0.1, hy + h*0.93, w*0.18, h*0.07);
+        ctx.fillRect(hx + w*0.72,hy + h*0.93, w*0.18, h*0.07);
+      }
+
+      // Night headlights cone
+      if (phaseIndex === 3 && isPlayer) {
+        ctx.save();
+        const grad = ctx.createRadialGradient(x, hy, 2, x, hy - 80, 120);
+        grad.addColorStop(0,'rgba(255,255,200,0.22)');
+        grad.addColorStop(1,'rgba(255,255,200,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(x, hy);
+        ctx.lineTo(x - 70, hy - 130);
+        ctx.lineTo(x + 70, hy - 130);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // ── Enemy spawning ───────────────────────────────────────────────────────
+    function spawnEnemy() {
+      // Random lane
+      const t  = 0.05 + Math.random() * 0.55;
+      const e  = roadEdgesAt(HORIZON_Y + (H - HORIZON_Y) * t);
+      const ex = e.left + Math.random() * (e.right - e.left);
+      const color = CAR_PALETTE[Math.floor(Math.random() * CAR_PALETTE.length)];
+      enemies.push({ x: ex, y: HORIZON_Y + (H - HORIZON_Y) * t, t, color, passed: false });
+    }
+
+    // ── Perspective project enemy ─────────────────────────────────────────
+    function updateEnemies(dt) {
+      for (const en of enemies) {
+        en.y += gameSpeed * 1.6 * dt * 60;
+        // Widen x as car comes toward us
+        const t  = (en.y - HORIZON_Y) / (H - HORIZON_Y);
+        const e  = roadEdgesAt(en.y);
+        en.x = Math.max(e.left + 14, Math.min(e.right - 14, en.x));
+      }
+
+      // Remove off-screen
+      enemies = enemies.filter(en => {
+        if (en.y > H + 60) {
+          if (!en.passed) { en.passed = true; score++; carsPassedToday++; }
+          return false;
+        }
+        return true;
+      });
+    }
+
+    function carScale(y) {
+      const t = (y - HORIZON_Y) / (H - HORIZON_Y);
+      return Math.max(0.05, t * 1.0);
+    }
+
+    // ── Collision ────────────────────────────────────────────────────────────
+    function checkCollision() {
+      for (const en of enemies) {
+        const sc  = carScale(en.y);
+        const ew  = 28 * sc * 0.7;
+        const eh  = 40 * sc * 0.7;
+        const pw  = 28 * 0.7;
+        const ph  = 40 * 0.7;
+        if (
+          Math.abs(playerX - en.x) < (ew + pw) / 2 &&
+          Math.abs(PLAYER_Y - en.y) < (eh + ph) / 2
+        ) return true;
+      }
+      return false;
+    }
+
+    // ── Main update ──────────────────────────────────────────────────────────
+    let lastTime = null;
+
+    function update(ts) {
+      if (!lastTime) lastTime = ts;
+      const dt = Math.min((ts - lastTime) / 1000, 0.05);
+      lastTime = ts;
+
+      if (state !== 'playing') { render(); requestAnimationFrame(update); return; }
+
+      // Input
+      if ((keys['ArrowLeft'] || keys['a'] || keys['A'])) playerX -= playerSpeed;
+      if ((keys['ArrowRight']|| keys['d'] || keys['D'])) playerX += playerSpeed;
+      if ((keys['ArrowUp']   || keys['w'] || keys['W'])) gameSpeed = Math.min(MAX_SPEED, gameSpeed + 0.04);
+      if ((keys['ArrowDown'] || keys['s'] || keys['S'])) gameSpeed = Math.max(MIN_SPEED, gameSpeed - 0.06);
+
+      // Clamp player to road
+      const pe = roadEdgesAt(PLAYER_Y);
+      playerX = Math.max(pe.left + 16, Math.min(pe.right - 16, playerX));
+
+      // Scroll
+      dashOffset    += gameSpeed * dt * 60;
+      mountainOffset -= gameSpeed * 0.15 * dt * 60;
+
+      // Spawn
+      spawnTimer++;
+      const si = Math.max(20, spawnInterval - Math.floor(score * 0.3));
+      if (spawnTimer >= si) { spawnTimer = 0; spawnEnemy(); }
+
+      // Update enemies
+      updateEnemies(dt);
+
+      // Collision
+      if (checkCollision()) {
+        lives--;
+        if (lives <= 0) {
+          state = 'gameover';
+          showGameOver();
+        } else {
+          // Flash - remove all enemies
+          enemies = [];
+        }
+      }
+
+      // Day progress
+      phaseTimer += dt;
+      if (phaseTimer >= PHASE_DURATION) {
+        phaseTimer = 0;
+        phaseIndex = (phaseIndex + 1) % 4;
+        if (phaseIndex === 0) { day++; carsPassedToday = 0; }
+      }
+      timePhase = phaseTimer / PHASE_DURATION;
+
+      updateHUD();
+      render();
+      requestAnimationFrame(update);
+    }
+
+    // ── Render ───────────────────────────────────────────────────────────────
+    function render() {
+      ctx.clearRect(0, 0, W, H);
+
+      drawSky();
+      drawStars();
+      drawCelestial();
+      drawMountains();
+      drawRoad();
+
+      // Dashboard strip
+      ctx.fillStyle = '#222';
+      ctx.fillRect(0, H - 40, W, 40);
+      ctx.fillStyle = '#333';
+      ctx.fillRect(0, H - 42, W, 4);
+
+      // Speedometer dots
+      const bars = Math.round((gameSpeed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED) * 10);
+      for (let i = 0; i < 10; i++) {
+        ctx.fillStyle = i < bars ? (bars > 7 ? '#e74c3c' : '#2ecc71') : '#333';
+        ctx.fillRect(10 + i * 14, H - 28, 10, 14);
+      }
+      ctx.fillStyle = '#888';
+      ctx.font = '9px Courier New';
+      ctx.fillText('SPD', 10, H - 10);
+
+      // Day progress bar
+      const dp = carsPassedToday / TARGET_PER_DAY;
+      ctx.fillStyle = '#333';
+      ctx.fillRect(W - 90, H - 28, 80, 14);
+      ctx.fillStyle = '#f0c040';
+      ctx.fillRect(W - 90, H - 28, 80 * Math.min(1, dp), 14);
+      ctx.fillStyle = '#888';
+      ctx.fillText('DIA', W - 90, H - 10);
+
+      // Enemies
+      const sorted = [...enemies].sort((a,b) => a.y - b.y);
+      for (const en of sorted) {
+        const sc = carScale(en.y);
+        drawCar(en.x, en.y, sc, en.color, false);
+      }
+
+      // Player
+      drawCar(playerX, PLAYER_Y, 1, '#e8d030', true);
+
+      // Paused overlay
+      if (state === 'paused') {
+        ctx.fillStyle = 'rgba(0,0,0,0.5)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#f0c040';
+        ctx.font = 'bold 28px Courier New';
+        ctx.textAlign = 'center';
+        ctx.fillText('PAUSADO', W/2, H/2);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    function showGameOver() {
+      const ov = document.getElementById('overlay');
+      const fs = document.getElementById('finalScore');
+      document.getElementById('scoreDisplay').textContent = score;
+      document.getElementById('dayDisplay').textContent = `DIA ${day}`;
+      document.getElementById('startBtn').textContent = 'JOGAR NOVAMENTE';
+      ov.querySelector('h2').textContent = 'GAME OVER';
+      fs.style.display = 'block';
+      ov.style.display = 'flex';
+    }
+
+    // ── Start loop ───────────────────────────────────────────────────────────
+    requestAnimationFrame(update);
+  </script>
+</body>
+</html>
