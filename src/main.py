@@ -791,6 +791,12 @@ async def generate(request: Request, description: str = Form(...), model: str = 
             }
         )
 
+@app.get("/lai", response_class=HTMLResponse)
+async def lai(request: Request):
+    logger.info("=== Executing lai route handler ===")
+    return templates.TemplateResponse("lai.html", {"request": request})
+
+
 @app.get("/test")
 async def test():
     """Test route that attempts to make an API call to OpenRouter"""

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dados de Evasão por Curso — LAI vs LGPD</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            background: #0f172a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            font-family: 'Georgia', serif;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 36px;
+            color: #f8fafc;
+        }
+
+        .header-label {
+            font-size: 11px;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: normal;
+            color: #f1f5f9;
+            letter-spacing: -0.02em;
+        }
+
+        .header-divider {
+            width: 48px;
+            height: 2px;
+            background: linear-gradient(90deg, #16a34a, #dc2626);
+            margin: 14px auto 0;
+            border-radius: 2px;
+        }
+
+        .card-container {
+            display: flex;
+            width: 100%;
+            max-width: 860px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+            border: 1px solid #1e293b;
+        }
+
+        .card {
+            flex: 1;
+            padding: 32px 28px;
+        }
+
+        .card-lai {
+            background: #f0fdf4;
+            border-right: 3px solid #e2e8f0;
+        }
+
+        .card-lgpd {
+            background: #fef2f2;
+        }
+
+        .card-header {
+            margin-bottom: 24px;
+        }
+
+        .badge {
+            display: inline-block;
+            border-radius: 6px;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-family: monospace;
+            letter-spacing: 0.1em;
+            margin-bottom: 10px;
+        }
+
+        .badge-lai {
+            background: #dcfce7;
+            border: 1px solid #86efac;
+            color: #16a34a;
+        }
+
+        .badge-lgpd {
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #dc2626;
+        }
+
+        .card-title-lai {
+            font-size: 17px;
+            font-weight: bold;
+            color: #16a34a;
+        }
+
+        .card-title-lgpd {
+            font-size: 17px;
+            font-weight: bold;
+            color: #dc2626;
+        }
+
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .item {
+            background: rgba(255,255,255,0.6);
+            border-radius: 8px;
+            padding: 10px 14px;
+            transition: all 0.15s;
+            cursor: default;
+        }
+
+        .item:hover {
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .item-lai {
+            border: 1px solid #86efac;
+            border-left: 3px solid #16a34a;
+        }
+
+        .item-lgpd {
+            border: 1px solid #fca5a5;
+            border-left: 3px solid #dc2626;
+        }
+
+        .item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .item-label {
+            font-size: 14px;
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        .item-detail {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 3px;
+        }
+
+        .tag {
+            font-size: 10px;
+            font-family: monospace;
+            padding: 2px 7px;
+            border-radius: 4px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .tag-pessoal   { background: #dbeafe; color: #1d4ed8; }
+        .tag-sensivel  { background: #fde68a; color: #92400e; }
+        .tag-reident   { background: #ede9fe; color: #6d28d9; }
+
+        .warning-box {
+            margin-top: 20px;
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            border-left: 3px solid #f97316;
+            border-radius: 8px;
+            padding: 10px 14px;
+        }
+
+        .warning-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: #c2410c;
+            margin-bottom: 4px;
+        }
+
+        .warning-text {
+            font-size: 12px;
+            color: #7c3a1e;
+            line-height: 1.5;
+        }
+
+        .legend {
+            display: flex;
+            gap: 24px;
+            margin-top: 28px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .legend-label {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .back-link {
+            margin-top: 32px;
+            text-align: center;
+        }
+
+        .back-link a {
+            font-size: 13px;
+            color: #94a3b8;
+            text-decoration: none;
+            letter-spacing: 0.05em;
+            transition: color 0.15s;
+        }
+
+        .back-link a:hover {
+            color: #f1f5f9;
+        }
+
+        @media (max-width: 640px) {
+            .card-container {
+                flex-direction: column;
+            }
+            .card-lai {
+                border-right: none;
+                border-bottom: 3px solid #e2e8f0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-label">Caso de Estudo · UNESP</div>
+        <h1>Dados de Evasão por Curso</h1>
+        <div class="header-divider"></div>
+    </div>
+
+    <div class="card-container">
+        <!-- LAI Column -->
+        <div class="card card-lai">
+            <div class="card-header">
+                <div class="badge badge-lai">Lei 12.527/2011 · Art. 8º</div>
+                <div class="card-title-lai">LAI — Publicação Obrigatória</div>
+            </div>
+            <div class="items-list">
+                <div class="item item-lai">
+                    <div class="item-row">
+                        <span class="item-label">Evasão % por curso (agregado)</span>
+                    </div>
+                    <div class="item-detail">Dado anonimizado · n ≥ 5</div>
+                </div>
+                <div class="item item-lai">
+                    <div class="item-row">
+                        <span class="item-label">Evasão por ano / período</span>
+                    </div>
+                    <div class="item-detail">Indicador de gestão pública</div>
+                </div>
+                <div class="item item-lai">
+                    <div class="item-row">
+                        <span class="item-label">Evasão por campus / unidade</span>
+                    </div>
+                    <div class="item-detail">Interesse coletivo · transparência ativa</div>
+                </div>
+                <div class="item item-lai">
+                    <div class="item-row">
+                        <span class="item-label">Dados publicados pelo INEP/MEC</span>
+                    </div>
+                    <div class="item-detail">Censo da Educação Superior</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LGPD Column -->
+        <div class="card card-lgpd">
+            <div class="card-header">
+                <div class="badge badge-lgpd">Lei 13.709/2018 · Arts. 5º e 11</div>
+                <div class="card-title-lgpd">LGPD — Acesso Restrito</div>
+            </div>
+            <div class="items-list">
+                <div class="item item-lgpd">
+                    <div class="item-row">
+                        <span class="item-label">Microdados brutos por aluno</span>
+                        <span class="tag tag-pessoal">pessoal</span>
+                    </div>
+                    <div class="item-detail">Dado pessoal · nome, RA, CPF</div>
+                </div>
+                <div class="item item-lgpd">
+                    <div class="item-row">
+                        <span class="item-label">Evasão × raça / etnia</span>
+                        <span class="tag tag-sensivel">sensível</span>
+                    </div>
+                    <div class="item-detail">Dado sensível · Art. 5º, II</div>
+                </div>
+                <div class="item item-lgpd">
+                    <div class="item-row">
+                        <span class="item-label">Evasão × saúde / deficiência</span>
+                        <span class="tag tag-sensivel">sensível</span>
+                    </div>
+                    <div class="item-detail">Dado sensível · Art. 5º, II</div>
+                </div>
+                <div class="item item-lgpd">
+                    <div class="item-row">
+                        <span class="item-label">Evasão × renda familiar</span>
+                        <span class="tag tag-reident">reident.</span>
+                    </div>
+                    <div class="item-detail">Risco de reidentificação</div>
+                </div>
+                <div class="item item-lgpd">
+                    <div class="item-row">
+                        <span class="item-label">Células com n &lt; 5</span>
+                        <span class="tag tag-reident">reident.</span>
+                    </div>
+                    <div class="item-detail">Anonimização insuficiente · reidentificável</div>
+                </div>
+            </div>
+            <div class="warning-box">
+                <div class="warning-title">⚠ Atenção — Reidentificação</div>
+                <div class="warning-text">Cruzamentos que permitam reidentificação voltam ao escopo da LGPD mesmo se aparentemente agregados (Art. 12)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="legend">
+        <div class="legend-item">
+            <span class="tag tag-pessoal">pessoal</span>
+            <span class="legend-label">dado pessoal simples</span>
+        </div>
+        <div class="legend-item">
+            <span class="tag tag-sensivel">sensível</span>
+            <span class="legend-label">dado pessoal sensível</span>
+        </div>
+        <div class="legend-item">
+            <span class="tag tag-reident">reident.</span>
+            <span class="legend-label">risco de reidentificação</span>
+        </div>
+    </div>
+
+    <div class="back-link">
+        <a href="/ui">← Voltar ao GeraTikZ</a>
+    </div>
+</body>
+</html>
